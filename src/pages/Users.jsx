@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import API from "../api/api";
+import API from "../api/api"; // your axios instance
 
 function Users() {
   const [users, setUsers] = useState([]);
@@ -12,13 +12,14 @@ function Users() {
 
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem("token"); // make sure token is sent
-      const res = await API.get("/users", {
+      const token = localStorage.getItem("token"); // get the JWT token
+      const res = await API.get("/users", {  // <-- here
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`, // send token in header
         },
       });
-      setUsers(res.data.users);
+
+      setUsers(res.data.users); // <-- here you set the users state
       setLoading(false);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to fetch users");
@@ -30,9 +31,9 @@ function Users() {
   if (error) return <p style={{ color: "red" }}>{error}</p>;
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       <h2>All Users</h2>
-      <table border="1" cellPadding="8" cellSpacing="0">
+      <table>
         <thead>
           <tr>
             <th>Name</th>
@@ -46,12 +47,7 @@ function Users() {
           </tr>
         </thead>
         <tbody>
-          {users.length === 0 && (
-            <tr>
-              <td colSpan="8">No users found</td>
-            </tr>
-          )}
-          {users.map((user) => (
+          {users.map(user => (
             <tr key={user._id}>
               <td>{user.name}</td>
               <td>{user.place}</td>

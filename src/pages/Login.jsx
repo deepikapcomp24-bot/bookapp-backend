@@ -1,61 +1,70 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API from "../api/api";
 
 function Login() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("user"); // default role
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Predefined admin credentials
-  const adminEmail = "admin@example.com";
-  const adminPassword = "admin123";
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    if (role === "admin") {
-      // Check predefined admin credentials
-      if (email === adminEmail && password === adminPassword) {
-        localStorage.setItem("token", "admin-token"); // example token
-        localStorage.setItem("role", "admin");
-        navigate("/admin");
-      } else {
-        setError("Invalid admin credentials");
-      }
-    } else {
-      // Normal user login (replace with your backend API call if needed)
-      if (email && password) {
-        localStorage.setItem("token", "user-token"); // example token
-        localStorage.setItem("role", "user");
-        navigate("/");
-      } else {
-        setError("Please enter valid user credentials");
-      }
-    }
+    try {
+      const res = await API.post("/auth/login", { email, password });
 
-    setLoading(false);
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("role", res.data.user.role);
+
+      navigate(res.data.user.role === "admin" ? "/admin" : "/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h2>Login to Bookstore</h2>
+    <div className="min-h-screen flex items-center justify-center bg-[#f6efe7] px-4">
+      {/* Card */}
+      <div className="relative w-full max-w-md rounded-3xl
+                      bg-[#fdfaf7] px-10 py-12
+                      shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {/* Heading */}
+        <h2 className="text-center text-3xl font-serif text-[#3a2f2a]">
+          Welcome Back
+        </h2>
+        <p className="mt-2 text-center text-sm text-[#7a6a5f]">
+          Sign in to your personal library
+        </p>
 
-        <form onSubmit={handleSubmit}>
+        {/* Divider */}
+        <div className="my-6 h-px bg-[#d6c6b6]" />
+
+        {/* Error */}
+        {error && (
+          <p className="mb-4 text-center text-sm text-red-600 font-medium">
+            {error}
+          </p>
+        )}
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <input
             type="email"
-            placeholder="Email"
+            placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            className="w-full rounded-xl border border-[#d8c7b5]
+                       bg-[#fefcf9] px-4 py-3 text-sm text-[#3a2f2a]
+                       focus:outline-none focus:ring-1 focus:ring-[#3a2f2a]"
           />
 
           <input
@@ -64,25 +73,31 @@ function Login() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            className="w-full rounded-xl border border-[#d8c7b5]
+                       bg-[#fefcf9] px-4 py-3 text-sm text-[#3a2f2a]
+                       focus:outline-none focus:ring-1 focus:ring-[#3a2f2a]"
           />
 
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="user">User</option>
-            <option value="admin">Admin</option>
-          </select>
-
-          <button type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 rounded-full bg-[#3a2f2a]
+                       px-6 py-3 text-sm font-medium text-[#f6efe7]
+                       hover:opacity-90 transition
+                       disabled:opacity-50"
+          >
+            {loading ? "Signing in…" : "Login"}
           </button>
         </form>
 
-        <p className="signup-text">
+        {/* Footer */}
+        <p className="mt-8 text-center text-sm text-[#7a6a5f]">
           Don&apos;t have an account?{" "}
           <span
-            style={{ cursor: "pointer", color: "blue" }}
             onClick={() => navigate("/register")}
+            className="cursor-pointer font-medium text-[#3a2f2a] hover:underline"
           >
-            Create Account
+            Create one
           </span>
         </p>
       </div>

@@ -1,3 +1,4 @@
+import React from "react";
 import { useNavigate } from "react-router-dom";
 
 function AdminDashboard() {
@@ -15,19 +16,19 @@ function AdminDashboard() {
       <p style={styles.subtitle}>Welcome Admin 👑</p>
 
       <div style={styles.buttons}>
-        <button onClick={() => navigate("/admin/add-book")}>
+        <button style={styles.button} onClick={() => navigate("/admin/add-book")}>
           ➕ Add New Book
         </button>
 
-        <button onClick={() => navigate("/admin/books")}>
+        <button style={styles.button} onClick={() => navigate("/admin/books")}>
           📚 View All Books
         </button>
 
-        <button onClick={() => navigate("/admin/users")}>
+        <button style={styles.button} onClick={() => navigate("/admin/users")}>
           👥 View Users
         </button>
 
-        <button onClick={() => navigate("/admin/rentals")}>
+        <button style={styles.button} onClick={() => navigate("/admin/rentals")}>
           🔁 Manage Rentals
         </button>
       </div>
@@ -43,6 +44,7 @@ const styles = {
   container: {
     textAlign: "center",
     marginTop: "60px",
+    fontFamily: "Arial, sans-serif",
   },
   title: {
     fontSize: "32px",
@@ -58,6 +60,15 @@ const styles = {
     gap: "10px",
     flexWrap: "wrap",
     marginBottom: "30px",
+  },
+  button: {
+    padding: "10px 20px",
+    fontSize: "16px",
+    borderRadius: "6px",
+    border: "1px solid #333",
+    cursor: "pointer",
+    backgroundColor: "#f0f0f0",
+    transition: "0.2s",
   },
   logout: {
     backgroundColor: "red",

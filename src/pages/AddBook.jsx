@@ -23,7 +23,6 @@ function AddBook() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -32,7 +31,7 @@ function AddBook() {
     }
 
     try {
-      const res = await API.post(
+      await API.post(
         "/books/add-book",
         {
           ...form,
@@ -42,66 +41,115 @@ function AddBook() {
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
           },
-          withCredentials: true, // 🔥 IMPORTANT FOR CORS
         }
       );
 
-      console.log("BOOK ADDED:", res.data);
-      alert("✅ Book added successfully");
+      alert("📚 Book added successfully");
       navigate("/admin");
     } catch (error) {
-      console.error("❌ Add Book Error:", error);
-
-      if (error.response) {
-        alert(error.response.data.message);
-      } else {
-        alert("Server not reachable (CORS / backend down)");
-      }
+      alert(error.response?.data?.message || "Something went wrong");
     }
   };
 
   return (
-    <div style={{ padding: "30px" }}>
-      <h2>Add New Book 📚</h2>
+    <div className="min-h-screen bg-[#f8f6f1] flex items-center justify-center px-4">
+      <div className="w-full max-w-xl bg-white rounded-2xl shadow-md p-8">
+        {/* Heading */}
+        <h2 className="text-2xl font-serif text-gray-800 mb-6 text-center">
+          Add New Book
+        </h2>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          maxWidth: "400px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-        }}
-      >
-        <input name="title" placeholder="Title" onChange={handleChange} required />
-        <input name="author" placeholder="Author" onChange={handleChange} required />
-        <input name="genre" placeholder="Genre" onChange={handleChange} />
-        <input
-          name="publicationYear"
-          placeholder="Year"
-          type="number"
-          onChange={handleChange}
-        />
-        <input name="isbn" placeholder="ISBN (unique)" onChange={handleChange} />
-        <input
-          name="price"
-          placeholder="Price"
-          type="number"
-          onChange={handleChange}
-        />
-        <input name="image" placeholder="Image URL" onChange={handleChange} />
-        <textarea
-          name="description"
-          placeholder="Description"
-          onChange={handleChange}
-        />
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Title */}
+          <input
+            name="title"
+            placeholder="Book Title"
+            onChange={handleChange}
+            required
+            className="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-gray-500"
+          />
 
-        <button type="submit" style={{ padding: "8px 15px", cursor: "pointer" }}>
-          Add Book
-        </button>
-      </form>
+          {/* Author */}
+          <input
+            name="author"
+            placeholder="Author Name"
+            onChange={handleChange}
+            required
+            className="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-1 focus:ring-gray-500"
+          />
+
+          {/* Genre + Year */}
+          <div className="grid grid-cols-2 gap-4">
+            <input
+              name="genre"
+              placeholder="Genre"
+              onChange={handleChange}
+              className="rounded-xl border border-gray-300 px-4 py-2"
+            />
+            <input
+              name="publicationYear"
+              type="number"
+              placeholder="Year"
+              onChange={handleChange}
+              className="rounded-xl border border-gray-300 px-4 py-2"
+            />
+          </div>
+
+          {/* ISBN + Price */}
+          <div className="grid grid-cols-2 gap-4">
+            <input
+              name="isbn"
+              placeholder="ISBN"
+              onChange={handleChange}
+              className="rounded-xl border border-gray-300 px-4 py-2"
+            />
+            <input
+              name="price"
+              type="number"
+              placeholder="Price ₹"
+              onChange={handleChange}
+              className="rounded-xl border border-gray-300 px-4 py-2"
+            />
+          </div>
+
+          {/* Image URL */}
+          <input
+            name="image"
+            placeholder="Book Cover Image URL"
+            onChange={handleChange}
+            className="w-full rounded-xl border border-gray-300 px-4 py-2"
+          />
+
+          {/* Image Preview */}
+          {form.image && (
+            <div className="flex justify-center">
+              <img
+                src={form.image}
+                alt="Preview"
+                className="h-40 rounded-lg shadow-sm object-cover"
+              />
+            </div>
+          )}
+
+          {/* Description */}
+          <textarea
+            name="description"
+            placeholder="Book Description"
+            rows="4"
+            onChange={handleChange}
+            className="w-full rounded-xl border border-gray-300 px-4 py-2 resize-none"
+          />
+
+          {/* Button */}
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-gray-900 text-white py-2 font-medium tracking-wide hover:bg-gray-800 transition"
+          >
+            Add Book
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

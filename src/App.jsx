@@ -1,8 +1,17 @@
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
+import BookDetails from "./pages/BookDetails";
+import Profile from "./pages/Profile";
+
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -10,13 +19,15 @@ import AdminRoute from "./components/AdminRoute";
 import AdminDashboard from "./pages/AdminDashboard";
 import AddBook from "./pages/AddBook";
 import Users from "./pages/Users";
+import ManageRentals from "./pages/ManageRentals";
 
 function AppWrapper() {
   const location = useLocation();
 
-  // Hide Navbar on auth & admin pages
+  // ❌ Hide Navbar on login/register/admin pages
   const hideNavbar =
-    ["/login", "/register"].includes(location.pathname) ||
+    location.pathname === "/login" ||
+    location.pathname === "/register" ||
     location.pathname.startsWith("/admin");
 
   return (
@@ -24,11 +35,11 @@ function AppWrapper() {
       {!hideNavbar && <Navbar />}
 
       <Routes>
-        {/* ================= PUBLIC ROUTES ================= */}
+        {/* 🌐 PUBLIC ROUTES */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* ================= USER ROUTES ================= */}
+        {/* 👤 USER ROUTES */}
         <Route
           path="/"
           element={
@@ -38,7 +49,25 @@ function AppWrapper() {
           }
         />
 
-        {/* ================= ADMIN ROUTES ================= */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/books/:id"
+          element={
+            <ProtectedRoute>
+              <BookDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 👑 ADMIN ROUTES */}
         <Route
           path="/admin"
           element={
@@ -47,6 +76,7 @@ function AppWrapper() {
             </AdminRoute>
           }
         />
+
         <Route
           path="/admin/add-book"
           element={
@@ -55,6 +85,7 @@ function AppWrapper() {
             </AdminRoute>
           }
         />
+
         <Route
           path="/admin/users"
           element={
@@ -64,7 +95,16 @@ function AppWrapper() {
           }
         />
 
-        {/* ================= FALLBACK ================= */}
+        <Route
+          path="/admin/rentals"
+          element={
+            <AdminRoute>
+              <ManageRentals />
+            </AdminRoute>
+          }
+        />
+
+        {/* 🛑 FALLBACK */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
